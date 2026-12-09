@@ -1,80 +1,135 @@
 # ADO.NET Data Service with Caching and Web API
 
-An ASP.NET Core (.NET 8) Web API with a hand-written ADO.NET data layer (no EF/Dapper), in-memory caching with configurable expiration, and transactional order processing.
+An ASP.NET Core Web API built with **.NET 8, C#, ADO.NET, and SQL Server**. This project demonstrates database connectivity, product management, disconnected data retrieval, transactional order processing, REST API development, and configurable in-memory caching.
 
-## Requirements mapping
+## Features
 
-| Requirement | Where |
-|---|---|
-| CRUD repository with `SqlConnection` / `SqlCommand`, parameterized | `Data/ProductRepository.cs` |
-| Disconnected retrieval with `SqlDataAdapter` + `DataSet` | `Data/CatalogReader.cs` (DataSet with `DataRelation`; DataTable + `DataView`) |
-| Transaction across multiple tables (commit / rollback) | `Data/OrderRepository.cs` (`Orders`, `Products`, `OrderItems`) |
-| 3+ REST endpoints returning JSON | `Controllers/` - 11 endpoints (see below) |
-| Memory cache with configurable expiration | `Services/DataCache.cs`, `appsettings.json` -> `CacheSettings` |
+- **Product CRUD Operations:** Create, retrieve, update, and soft-delete products using ADO.NET.
+- **SQL Server Integration:** Connects to SQL Server using `SqlConnection` and `SqlCommand`.
+- **Parameterized Queries:** Uses typed SQL parameters for safer database operations.
+- **Disconnected Data Access:** Uses `SqlDataAdapter`, `DataSet`, `DataTable`, `DataRelation`, and `DataView`.
+- **RESTful Web API:** Provides endpoints for products, catalogs, sales summaries, and orders.
+- **Order Processing:** Uses SQL transactions to maintain data consistency across multiple tables.
+- **Stock Validation:** Prevents orders when product stock is insufficient and rolls back failed transactions.
+- **In-Memory Caching:** Uses `IMemoryCache` with configurable expiration times.
+- **Cache Invalidation:** Clears cached data after database updates.
+- **Swagger Documentation:** Provides an interface to explore and test API endpoints.
+- **Automatic Database Setup:** Creates the database, tables, and initial sample records on startup.
 
-## Run it
+## Technologies Used
 
-Prerequisites: .NET 8 SDK and SQL Server (LocalDB, Express, Docker, or full).
+- C#
+- ASP.NET Core Web API
+- .NET 8
+- ADO.NET
+- Microsoft SQL Server
+- SQL Server Client (`Microsoft.Data.SqlClient`)
+- IMemoryCache
+- Swagger / OpenAPI
+- Visual Studio / Visual Studio Code
+
+## Project Structure
+
+```text
+AdoDataService/
+│
+├── Controllers/
+│   ├── CatalogController.cs
+│   ├── ProductsController.cs
+│   └── OrdersController.cs
+│
+├── Data/
+│   ├── DbInitializer.cs
+│   ├── CatalogReader.cs
+│   ├── OrderRepository.cs
+│   ├── ProductRepository.cs
+│   └── SqlConnectionFactory.cs
+│
+├── Models/
+│   └── Models.cs
+│
+├── Services/
+│   └── DataCache.cs
+│
+├── Properties/
+├── Database/
+├── appsettings.json
+├── Program.cs
+├── requests.http
+└── AdoDataService.csproj
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/products` | Get paginated products |
+| GET | `/api/products/{id}` | Get product by ID |
+| POST | `/api/products` | Create a product |
+| PUT | `/api/products/{id}` | Update a product |
+| DELETE | `/api/products/{id}` | Soft-delete a product |
+| GET | `/api/catalog` | Get categories with products |
+| GET | `/api/catalog/sales-summary` | Get sales summary |
+| POST | `/api/orders` | Place an order |
+| GET | `/api/orders/{id}` | Get order details |
+
+## Requirements
+
+- .NET 8 SDK
+- Microsoft SQL Server (LocalDB, SQL Server Express, Docker, or full SQL Server)
+- Visual Studio or Visual Studio Code
+- SQL Server connection details
+
+## How to Run the Project
+
+1. Clone the repository:
 
 ```bash
-cd AdoDataService
+git clone https://github.com/YOUR-USERNAME/ADO.NET-Data-Service.git
+```
+
+2. Open the project folder:
+
+```bash
+cd ADO.NET-Data-Service/AdoDataService
+```
+
+3. Restore dependencies:
+
+```bash
 dotnet restore
+```
+
+4. Configure the SQL Server connection string using your own database details. The application expects a connection string named `DefaultConnection`. Do not publish real database passwords in GitHub.
+
+5. Run the application:
+
+```bash
 dotnet run
 ```
 
-Swagger UI opens at `http://localhost:<port>/swagger` (Development environment). The database, tables and seed data are created automatically on first start.
+6. Open Swagger in your browser:
 
-**Different SQL Server?** Edit `ConnectionStrings:DefaultConnection` in `appsettings.json`. Example for Docker:
-
-```bash
-docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Your_strong_Passw0rd' -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
-```
-```
-Server=localhost,1433;Database=AdoDataServiceDb;User Id=sa;Password=Your_strong_Passw0rd;TrustServerCertificate=True;
+```text
+http://localhost:5000/swagger
 ```
 
-## Endpoints
-
-| Method | Route | Notes |
-|---|---|---|
-| GET | `/api/products?page&pageSize&categoryId` | Connected reader, paged, cached |
-| GET | `/api/products/{id}` | Cached |
-| POST | `/api/products` | Create, invalidates cache |
-| PUT | `/api/products/{id}` | Update, invalidates cache |
-| DELETE | `/api/products/{id}` | Soft delete, invalidates cache |
-| GET | `/api/catalog` | DataSet + DataRelation -> categories with nested products, cached |
-| GET | `/api/catalog/sales-summary?from&to` | DataTable + DataView, cached |
-| POST | `/api/orders` | Transaction; 409 + full rollback on insufficient stock |
-| GET | `/api/orders/{id}` | Order with lines |
-
-Use `requests.http` (VS / VS Code REST Client) or Swagger to try them.
+The database, tables, and sample records are initialized automatically when the application starts, provided the SQL Server connection is configured and the SQL Server account has the required permissions.
 
 ## Caching
 
-- `IMemoryCache` wrapped by `DataCache`; TTLs come from `CacheSettings` in `appsettings.json` (`ProductExpirationSeconds`, `CatalogExpirationSeconds`, `SalesSummaryExpirationSeconds`).
-- Every cached GET returns `X-Cache: MISS` the first time and `X-Cache: HIT` afterwards.
-- Writes (create/update/delete/place order) evict all cached entries through a change token, so clients never read stale stock or prices.
-- A per-key `SemaphoreSlim` prevents cache stampedes (concurrent misses hitting the DB).
+The application uses `IMemoryCache` to improve performance for frequently requested data.
 
-## Security and integrity notes
+- Product cache expiration: 30 seconds
+- Catalog cache expiration: 60 seconds
+- Sales summary cache expiration: 120 seconds
+- `X-Cache` response header indicates `HIT` or `MISS`.
+- Database write operations invalidate cached data.
 
-- Every query uses typed `SqlParameter`s - no string concatenation of user input.
-- The order transaction decrements stock with `UPDATE ... WHERE Stock >= @Qty ... OUTPUT INSERTED.Price`, which is atomic and prevents overselling under concurrency. Lines are processed in product-id order to reduce deadlock risk.
-- DB `CHECK` and `FOREIGN KEY` constraints back up the API validation (DataAnnotations).
+## Learning Outcomes
 
-## Demonstrating rollback
+This project demonstrates practical implementation of ADO.NET connected and disconnected data access, SQL Server database operations, REST API development, transaction management, error handling, and caching in ASP.NET Core.
 
-1. `POST /api/orders` with product 1 qty 1 plus product 2 qty 99999 (see `requests.http`).
-2. Response is `409 Conflict`.
-3. `GET /api/products/1` still shows the original stock - the order header, the stock update for product 1 and the order line were all rolled back.
+## Author
 
-## Project layout
-
-```
-AdoDataService/
-  Controllers/  Products, Catalog, Orders
-  Data/         SqlConnectionFactory, DbInitializer, ProductRepository, CatalogReader, OrderRepository
-  Models/       Entities, DTOs, domain exception
-  Services/     DataCache (+ CacheSettings)
-  Program.cs  appsettings.json  requests.http
-```
+**Developed as a practical project to demonstrate ADO.NET database programming and ASP.NET Core Web API development.**
