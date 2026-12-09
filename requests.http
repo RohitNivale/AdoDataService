@@ -1,0 +1,45 @@
+@host = http://localhost:5000
+
+### List products (cached) - check the X-Cache response header
+GET {{host}}/api/products?page=1&pageSize=5
+
+### Get one product
+GET {{host}}/api/products/1
+
+### Create product
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ "name": "Webcam", "categoryId": 1, "price": 59.99, "stock": 20 }
+
+### Update product
+PUT {{host}}/api/products/1
+Content-Type: application/json
+
+{ "name": "Wireless Mouse v2", "categoryId": 1, "price": 27.99, "stock": 90 }
+
+### Delete (soft) product
+DELETE {{host}}/api/products/8
+
+### Catalog via DataSet (cached)
+GET {{host}}/api/catalog
+
+### Sales summary via DataTable (cached)
+GET {{host}}/api/catalog/sales-summary
+
+### Place order (transaction) - succeeds
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerName": "Asha Patil", "customerEmail": "asha@example.com",
+  "items": [ { "productId": 1, "quantity": 2 }, { "productId": 4, "quantity": 1 } ] }
+
+### Place order - fails & rolls back (too much stock requested; nothing is saved)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerName": "Rollback Test", "customerEmail": "rb@example.com",
+  "items": [ { "productId": 1, "quantity": 1 }, { "productId": 2, "quantity": 99999 } ] }
+
+### Get order
+GET {{host}}/api/orders/1
