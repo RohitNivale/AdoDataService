@@ -134,6 +134,9 @@ This project demonstrates practical implementation of ADO.NET connected and disc
 
 **Developed as a practical project to demonstrate ADO.NET database programming and ASP.NET Core Web API development.**
 
-**Home Page**
+**Swagger UI – AdoDataService API Overview**
 <img width="1340" height="632" alt="Screenshot 2026-12-09 194519" src="https://github.com/user-attachments/assets/70cc2b5c-828f-4230-9caf-dd88061d591e" />
+
+**Catalog API – GET All Catalog Records**
+
 
