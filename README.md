@@ -2,8 +2,6 @@
 
 An ASP.NET Core (.NET 8) Web API with a **hand-written ADO.NET data layer** (no Entity Framework, no Dapper), configurable in-memory caching, and **transactional order processing** on SQL Server.
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-ADO.NET-CC2927) ![API](https://img.shields.io/badge/REST-Swagger-85EA2D)
-
 ## Features
 
 | Requirement | Implementation |
@@ -49,40 +47,35 @@ Server=localhost,1433;Database=AdoDataServiceDb;User Id=sa;Password=Your_strong_
 
 ## Screenshots
 
-> Images live in `docs/`. Capture steps are listed under [How to capture the screenshots](#how-to-capture-the-screenshots).
+**1.Swagger API Dashboard**
+> <img width="1440" height="900" alt="01_swagger_endpoints" src="https://github.com/user-attachments/assets/9da853a2-a175-4fbd-a066-bac4ffe01bc5" />
+>
+> **2.Products API — JSON Response**
+> <img width="1440" height="900" alt="02_products_json_response" src="https://github.com/user-attachments/assets/b7123247-85b5-433d-ac2e-ca520dd43ab0" />
 
-### 1. Swagger UI - all endpoints
-![Swagger UI](docs/01-swagger.png)
+**3. Catalog API — JSON and Cache**
+<img width="1440" height="900" alt="03_catalog_json_cache" src="https://github.com/user-attachments/assets/e498e21b-aa26-43c8-8149-4a32d30e7764" />
 
-### 2. Cached product list - `X-Cache: MISS`, then `HIT`
-First call hits the database; the second is served from memory.
+**4. Successful Order — POST API**
+<img width="1440" height="900" alt="04_order_success" src="https://github.com/user-attachments/assets/880245dc-47f5-4a96-89ea-378afa366c2f" />
 
-| First request (MISS) | Second request (HIT) |
-|---|---|
-| ![Cache miss](docs/02-cache-miss.png) | ![Cache hit](docs/03-cache-hit.png) |
+**5. Order Transaction Rollback — 409 Conflict**
+<img width="1440" height="900" alt="05_order_rollback" src="https://github.com/user-attachments/assets/96a1f7e8-9f41-492e-804f-f8a62be2e5fa" />
 
-### 3. Catalog via DataSet / DataRelation
-Categories with nested products (`GET /api/catalog`).
+**6. Sales Summary — JSON Response**
+<img width="1440" height="900" alt="06_sales_summary" src="https://github.com/user-attachments/assets/82e55b1e-b63d-49a9-9a96-f67fbf36b41f" />
 
-![Catalog](docs/04-catalog.png)
+**7. Memory Cache — MISS and HIT**
+<img width="1440" height="900" alt="07_cache_miss_hit" src="https://github.com/user-attachments/assets/0f920a36-94b9-4cf2-9430-327509ee3a71" />
 
-### 4. Successful order (transaction committed)
-`POST /api/orders` returns `201 Created` with the order and its lines; stock is reduced.
+**8. Create Product — POST API**
+<img width="1440" height="900" alt="08_create_product" src="https://github.com/user-attachments/assets/281e02a7-ab2f-4bb8-a391-86a3b4b8a36e" />
 
-![Order created](docs/05-order-created.png)
 
-### 5. Failed order (transaction rolled back)
-Requesting more stock than available returns `409 Conflict` with `"rolledBack": true`, and nothing is saved.
 
-![Rollback](docs/06-order-rollback.png)
 
-### 6. Proof of rollback - stock unchanged
-`GET /api/products/1` shows the original stock after the failed order.
 
-![Stock unchanged](docs/07-stock-unchanged.png)
 
-### 7. Database tables (SSMS / Azure Data Studio)
-![Database](docs/08-database.png)
 
 ## API endpoints
 
